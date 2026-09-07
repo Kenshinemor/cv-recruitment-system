@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+
+<html lang="id">
+
+<head>
+
+```
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Data Pelamar</title>
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/dashboard.css') }}">
+```
+
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+```
+<!-- =====================================================
+     SIDEBAR
+====================================================== -->
+
+<aside class="sidebar">
+
+    <div class="logo">
+
+        <div class="logo-icon">
+            HR
+        </div>
+
+        <div>
+            <h2>Recruitment</h2>
+            <span>Management System</span>
+        </div>
+
+    </div>
+
+
+    <nav class="menu">
+
+        <a href="{{ url_for('dashboard') }}"
+           class="menu-item">
+
+            <span>📊</span>
+            <span>Dashboard</span>
+
+        </a>
+
+
+        <a href="{{ url_for('pelamar') }}"
+           class="menu-item active">
+
+            <span>👥</span>
+            <span>Pelamar</span>
+
+        </a>
+
+
+        <a href="#"
+           class="menu-item">
+
+            <span>📧</span>
+            <span>Email</span>
+
+        </a>
+
+
+        <a href="#"
+           class="menu-item">
+
+            <span>💼</span>
+            <span>Lowongan</span>
+
+        </a>
+
+    </nav>
+
+
+    <div class="sidebar-bottom">
+
+        <a href="#"
+           class="menu-item">
+
+            <span>⚙️</span>
+            <span>Pengaturan</span>
+
+        </a>
+
+
+        <a href="{{ url_for('logout') }}"
+           class="menu-item logout">
+
+            <span>🚪</span>
+            <span>Logout</span>
+
+        </a>
+
+    </div>
+
+</aside>
+
+
+<!-- =====================================================
+     MAIN CONTENT
+====================================================== -->
+
+<main class="main-content">
+
+
+    <!-- HEADER -->
+
+    <header class="topbar">
+
+        <div>
+
+            <h1>Data Pelamar</h1>
+
+            <p>
+                Kelola seluruh data pelamar yang masuk
+            </p>
+
+        </div>
+
+
+        <div class="profile">
+
+            <div class="profile-avatar">
+
+                {{ username[0]|upper }}
+
+            </div>
+
+
+            <div class="profile-info">
+
+                <strong>
+                    {{ username }}
+                </strong>
+
+                <span>
+                    Administrator
+                </span>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- =====================================================
+         PELAMAR SECTION
+    ====================================================== -->
+
+    <section class="applicants-section">
+
+
+        <!-- HEADER -->
+
+        <div class="section-header">
+
+            <div>
+
+                <h2>
+                    Daftar Pelamar
+                </h2>
+
+                <p>
+                    Semua data pelamar dari email
+                </p>
+
+            </div>
+
+
+            <div class="section-actions">
+
+                <a href="{{ url_for('sync_email') }}"
+                   class="sync-button">
+
+                    🔄 Sync Email
+
+                </a>
+
+
+
+
+                <div class="total-badge">
+
+                    {{ applicants|length }}
+                    Pelamar
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             FILTER
+        ================================================== -->
+
+            <form method="GET"
+                action="{{ url_for('pelamar') }}"
+                class="search-container">
+
+                <!-- SEARCH -->
+                <div class="search-box">
+                    <span>🔍</span>
+
+                    <input
+                        type="text"
+                        name="search"
+                        placeholder="Cari nama, email, posisi atau subject..."
+                        value="{{ search }}"
+                    >
+                </div>
+
+
+                <!-- POSISI -->
+                <select
+                    id="positionFilter"
+                    name="position"
+                    onchange="this.form.submit()"
+                >
+                    <option value="">
+                        Semua Posisi
+                    </option>
+
+                    {% for position in positions %}
+
+                        <option
+                            value="{{ position.position }}"
+                            {% if selected_position == position.position %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ position.position }}
+                        </option>
+
+                    {% endfor %}
+                </select>
+
+
+                <!-- TANGGAL DARI -->
+                <input
+                    type="date"
+                    name="date_from"
+                    class="date-filter"
+                    value="{{ date_from }}"
+                    onchange="this.form.submit()"
+                >
+
+
+                <!-- TANGGAL SAMPAI -->
+                <input
+                    type="date"
+                    name="date_to"
+                    class="date-filter"
+                    value="{{ date_to }}"
+                    onchange="this.form.submit()"
+                >
+
+
+                <!-- EXPORT -->
+                <a
+                    href="{{ url_for(
+                        'export_excel',
+                        search=search,
+                        position=selected_position,
+                        date_from=date_from,
+                        date_to=date_to
+                    ) }}"
+                    class="sync-button export-button"
+                >
+                    📊 Export
+                </a>
+
+            </form>
+
+        <!-- =================================================
+             TABLE
+        ================================================== -->
+
+        <div class="table-container">
+
+            <table class="applicants-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>No</th>
+
+                        <th>Pelamar</th>
+
+                        <th>Email</th>
+
+                        <th>Posisi</th>
+
+                        <th>Isi Email</th>
+
+                        <th>Waktu Dikirim</th>
+
+                        <!--<th>Status</th> -->
+
+                        <th>CV</th>
+
+                        <th>Keterangan</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody id="applicantTable">
+
+
+                {% for applicant in applicants %}
+
+                    <tr
+                        data-name="{{ applicant.name or '' }}"
+                        data-email="{{ applicant.sender or '' }}"
+                        data-position="{{ applicant.position or '' }}"
+                        data-subject="{{ applicant.subject or '' }}"
+                        data-date="{{ applicant.received_at.strftime('%Y-%m-%d') if applicant.received_at else '' }}"
+                    >
+
+
+                        <!-- NO -->
+
+                        <td>
+                            {{ loop.index }}
+                        </td>
+
+
+                        <!-- NAMA -->
+
+                        <td>
+
+                            <div class="applicant-profile">
+
+                                <div class="applicant-avatar">
+
+                                    {{ applicant.name[0]|upper
+                                       if applicant.name
+                                       else "?" }}
+
+                                </div>
+
+
+                                <div>
+
+                                    <div class="applicant-name">
+
+                                        {{ applicant.name
+                                           if applicant.name
+                                           else "Belum diketahui" }}
+
+                                    </div>
+
+
+                                    <div class="applicant-small">
+
+                                        Pelamar
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </td>
+
+
+                        <!-- EMAIL -->
+
+                        <td>
+
+                            <span class="email-text">
+
+                                {{ applicant.sender }}
+
+                            </span>
+
+                        </td>
+
+
+                        <!-- POSISI -->
+
+                        <td>
+
+                            {% if applicant.position == "Quality Control" %}
+
+                                <span class="position quality-position">
+                                    🛡️ Quality Control
+                                </span>
+
+                            {% elif applicant.position == "Operator Produksi" %}
+
+                                <span class="position production-position">
+                                    🏭 Operator Produksi
+                                </span>
+
+                            {% elif applicant.position == "Programmer" %}
+
+                                <span class="position">
+                                    💻 Programmer
+                                </span>
+
+                            {% elif applicant.position == "Staff Produksi" %}
+
+                                <span class="position">
+                                    🏭 Staff Produksi
+                                </span>
+
+                            {% elif applicant.position == "HR" %}
+
+                                <span class="position">
+                                    👤 HR
+                                </span>
+
+                            {% else %}
+
+                                <span class="position">
+                                    {{ applicant.position
+                                       if applicant.position
+                                       else "Belum ditentukan" }}
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- EMAIL -->
+
+                        <td>
+
+                            <button
+                                class="email-button"
+                                onclick="showEmail(
+                                    `{{ applicant.subject|e }}`,
+                                    `{{ applicant.body|e }}`
+                                )">
+
+                                👁 Lihat Email
+
+                            </button>
+
+                        </td>
+
+
+                        <!-- WAKTU -->
+
+                        <td>
+
+                            {% if applicant.received_at %}
+
+                                <div class="email-date">
+
+                                    <strong>
+
+                                        {{ applicant.received_at.strftime('%d-%m-%Y') }}
+
+                                    </strong>
+
+
+                                    <span>
+
+                                        {{ applicant.received_at.strftime('%H:%M:%S') }}
+
+                                    </span>
+
+                                </div>
+
+                            {% else %}
+
+                                -
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- STATUS -->
+
+                       <!--<td>
+
+                            <span class="status new">
+
+                                Baru
+
+                            </span>
+
+                        </td> -->
+
+
+                        <!-- CV -->
+
+                        <td>
+
+                            {% if applicant.cv_file %}
+
+                                <a
+                                    href="{{ url_for(
+                                        'uploaded_file',
+                                        filename=applicant.cv_file
+                                    ) }}"
+                                    target="_blank"
+                                    class="cv-button">
+
+                                    📄 Lihat CV
+
+                                </a>
+
+                            {% else %}
+
+                                <span class="no-cv">
+
+                                    Tidak ada CV
+
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+                        <td>
+
+                            {% if applicant.status == "Sudah diperiksa" %}
+
+                                <span class="status-checked">
+                                    ✓ Sudah diperiksa
+                                </span>
+
+                            {% else %}
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('periksa_cv', id=applicant.id) }}"
+                                    onsubmit="return confirm('Apakah CV pelamar ini sudah diperiksa?');"
+                                >
+
+                                    <button
+                                        type="submit"
+                                        class="check-button">
+
+                                        ✓ Tandai Sudah Diperiksa
+
+                                    </button>
+
+                                </form>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+
+                {% else %}
+
+                    <tr>
+
+                        <td
+                            colspan="8"
+                            class="empty-data">
+
+                            <div class="empty-icon">
+                                📭
+                            </div>
+
+                            <h3>
+                                Belum ada pelamar
+                            </h3>
+
+                            <p>
+                                Data pelamar dari email akan muncul di sini.
+                            </p>
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- FOOTER -->
+
+        <div class="table-footer">
+
+            <span>
+
+                Menampilkan
+
+                <strong id="totalDisplayed">
+                    {{ applicants|length }}
+                </strong>
+
+                pelamar
+
+            </span>
+
+        </div>
+
+
+    </section>
+
+</main>
+```
+
+</div>
+
+<!-- =====================================================
+     EMAIL MODAL
+====================================================== -->
+
+<div
+    id="emailModal"
+    class="email-modal"
+    onclick="closeEmail(event)"
+>
+
+```
+<div
+    class="email-modal-content"
+    onclick="event.stopPropagation()"
+>
+
+    <div class="email-modal-header">
+
+        <div>
+
+            <span class="email-label">
+                EMAIL PELAMAR
+            </span>
+
+            <h2 id="emailSubject">
+                Subject Email
+            </h2>
+
+        </div>
+
+
+        <button
+            class="close-button"
+            onclick="closeEmail()">
+
+            ×
+
+        </button>
+
+    </div>
+
+
+    <div class="email-body">
+
+        <p id="emailBody">
+            Isi email...
+        </p>
+
+    </div>
+
+</div>
+```
+
+</div>
+
+<!-- =====================================================
+     EMAIL SCRIPT
+====================================================== -->
+
+<script>
+
+function showEmail(subject, body) {
+
+    document.getElementById("emailSubject").textContent =
+        subject || "Tanpa Subject";
+
+    document.getElementById("emailBody").textContent =
+        body || "Email tidak memiliki isi.";
+
+    document.getElementById("emailModal").classList.add("show");
+
+}
+
+
+function closeEmail(event) {
+
+    if (
+        event &&
+        event.target !== event.currentTarget
+    ) {
+        return;
+    }
+
+    document.getElementById("emailModal").classList.remove("show");
+
+}
+
+</script>
+
+<!-- =====================================================
+     SEARCH FILTER
+====================================================== -->
+
+<script>
+
+const searchInput = document.getElementById("searchInput");
+const positionFilter = document.getElementById("positionFilter");
+const dateFrom = document.getElementById("dateFrom");
+const dateTo = document.getElementById("dateTo");
+
+function filterApplicants() {
+
+    const searchValue =
+        searchInput.value.toLowerCase().trim();
+
+    const positionValue =
+        positionFilter.value.toLowerCase().trim();
+
+    const fromValue =
+        dateFrom.value;
+
+    const toValue =
+        dateTo.value;
+
+    const rows =
+        document.querySelectorAll("#applicantTable tbody tr");
+
+    rows.forEach(row => {
+
+        const name =
+            row.dataset.name?.toLowerCase() || "";
+
+        const email =
+            row.dataset.email?.toLowerCase() || "";
+
+        const position =
+            row.dataset.position?.toLowerCase() || "";
+
+        const subject =
+            row.dataset.subject?.toLowerCase() || "";
+
+        const date =
+            row.dataset.date || "";
+
+        // SEARCH
+        const matchSearch =
+            searchValue === "" ||
+            name.includes(searchValue) ||
+            email.includes(searchValue) ||
+            position.includes(searchValue) ||
+            subject.includes(searchValue);
+
+        // POSISI
+        const matchPosition =
+            positionValue === "" ||
+            position === positionValue;
+
+        // TANGGAL DARI
+        const matchFrom =
+            fromValue === "" ||
+            date >= fromValue;
+
+        // TANGGAL SAMPAI
+        const matchTo =
+            toValue === "" ||
+            date <= toValue;
+
+        if (
+            matchSearch &&
+            matchPosition &&
+            matchFrom &&
+            matchTo
+        ) {
+            row.style.display = "";
+        } else {
+            row.style.display = "none";
+        }
+
+    });
+}
+
+searchInput.addEventListener(
+    "input",
+    filterApplicants
+);
+
+positionFilter.addEventListener(
+    "change",
+    filterApplicants
+);
+
+dateFrom.addEventListener(
+    "change",
+    filterApplicants
+);
+
+dateTo.addEventListener(
+    "change",
+    filterApplicants
+);
+
+</script>
+
+<!-- =====================================================
+     EXPORT EXCEL
+====================================================== -->
+
+<script>
+
+function exportExcel() {
+
+    const search =
+        document.getElementById("searchInput").value;
+
+    const position =
+        document.getElementById("positionFilter").value;
+
+    const dateFrom =
+        document.getElementById("dateFrom").value;
+
+    const dateTo =
+        document.getElementById("dateTo").value;
+
+
+    const params = new URLSearchParams();
+
+    if (search) {
+        params.append("search", search);
+    }
+
+    if (position) {
+        params.append("position", position);
+    }
+
+    if (dateFrom) {
+        params.append("date_from", dateFrom);
+    }
+
+    if (dateTo) {
+        params.append("date_to", dateTo);
+    }
+
+
+    window.location.href =
+        "{{ url_for('export_excel') }}" +
+        "?" +
+        params.toString();
+}
+
+</script>
+
+<script>
+
+const searchInput =
+    document.querySelector('[name="search"]');
+
+searchInput.addEventListener("keydown", function(event) {
+
+    if (event.key === "Enter") {
+
+        event.preventDefault();
+
+        this.form.submit();
+
+    }
+
+});
+
+
+
+</body>
+
+</html>

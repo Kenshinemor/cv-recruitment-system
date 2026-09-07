@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Recruitment Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+</head>
+
+
+<body>
+
+<div class="dashboard-container">
+
+
+    <!-- =====================================================
+         SIDEBAR
+    ====================================================== -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+
+            <div class="logo-icon">
+                HR
+            </div>
+
+            <div>
+                <h2>Recruitment</h2>
+                <span>Management System</span>
+            </div>
+
+        </div>
+
+
+        <nav class="menu">
+
+            <a href="/dashboard"
+               class="menu-item active">
+
+                <span>📊</span>
+                <span>Dashboard</span>
+
+            </a>
+
+
+            <a href="{{ url_for('pelamar') }}"
+                class="menu-item">
+
+                <span>👥</span>
+                <span>Pelamar</span>
+
+            </a>
+
+            <a href="#"
+               class="menu-item">
+
+                <span>📧</span>
+                <span>Email</span>
+
+            </a>
+
+
+            <a href="#"
+               class="menu-item">
+
+                <span>💼</span>
+                <span>Lowongan</span>
+
+            </a>
+
+        </nav>
+
+
+        <div class="sidebar-bottom">
+
+            <a href="#"
+               class="menu-item">
+
+                <span>⚙️</span>
+                <span>Pengaturan</span>
+
+            </a>
+
+
+            <a href="{{ url_for('logout') }}"
+               class="menu-item logout">
+
+                <span>🚪</span>
+                <span>Logout</span>
+
+            </a>
+
+        </div>
+
+    </aside>
+
+
+
+    <!-- =====================================================
+         MAIN CONTENT
+    ====================================================== -->
+
+    <main class="main-content">
+
+
+        <!-- HEADER -->
+
+        <header class="topbar">
+
+            <div>
+
+                <h1>Dashboard</h1>
+
+                <p>
+                    Selamat datang kembali,
+                    <strong>{{ username }}</strong>
+                </p>
+
+            </div>
+
+
+            <div class="profile">
+
+                <div class="profile-avatar">
+
+                    {{ username[0]|upper }}
+
+                </div>
+
+
+                <div class="profile-info">
+
+                    <strong>
+                        {{ username }}
+                    </strong>
+
+                    <span>
+                        Administrator
+                    </span>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+
+        <!-- =====================================================
+             STATISTICS
+        ====================================================== -->
+
+        <section class="stats-container">
+
+
+            <!-- TOTAL EMAIL -->
+
+            <div class="stat-card">
+
+                <div class="stat-icon email-icon">
+                    📧
+                </div>
+
+                <div class="stat-info">
+
+                    <p>Total Email</p>
+
+                    <h2>
+                        {{ total_emails }}
+                    </h2>
+
+                    <span class="stat-description">
+                        Email masuk
+                    </span>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- TOTAL PELAMAR -->
+
+            <div class="stat-card">
+
+                <div class="stat-icon applicant-icon">
+                    👥
+                </div>
+
+                <div class="stat-info">
+
+                    <p>Total Pelamar</p>
+
+                    <h2>
+                        {{ total_applicants }}
+                    </h2>
+
+                    <span class="stat-description">
+                        Semua pelamar
+                    </span>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- QUALITY CONTROL -->
+
+            <div class="stat-card">
+
+                <div class="stat-icon quality-icon">
+                    🛡️
+                </div>
+
+                <div class="stat-info">
+
+                    <p>Quality Control</p>
+
+                    <h2>
+                        {{ total_quality_control }}
+                    </h2>
+
+                    <span class="stat-description">
+                        Pelamar Quality Control
+                    </span>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- OPERATOR PRODUKSI -->
+
+            <div class="stat-card">
+
+                <div class="stat-icon production-icon">
+                    🏭
+                </div>
+
+                <div class="stat-info">
+
+                    <p>Operator Produksi</p>
+
+                    <h2>
+                        {{ total_operator_produksi }}
+                    </h2>
+
+                    <span class="stat-description">
+                        Pelamar Operator Produksi
+                    </span>
+
+                </div>
+
+            </div>
+
+
+        </section>
+
+
+
+        <!-- =====================================================
+             DAFTAR PELAMAR
+        ====================================================== -->
+
+        <section class="applicants-section">
+
+
+            <!-- SECTION HEADER -->
+
+            <div class="section-header">
+
+                <div>
+
+                    <h2>
+                        Daftar Pelamar
+                    </h2>
+
+                    <p>
+                        Data pelamar yang masuk melalui email
+                    </p>
+
+                </div>
+
+
+                <div class="section-actions">
+
+                    <a href="{{ url_for('sync_email') }}"
+                       class="sync-button">
+
+                        🔄 Sync Email
+
+                    </a>
+
+
+                    <div class="total-badge">
+
+                        {{ total_applicants }}
+                        Pelamar
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 SEARCH & FILTER
+            ================================================== -->
+
+            <div class="search-container">
+
+
+                <div class="search-box">
+
+                    <span>
+                        🔍
+                    </span>
+
+                    <input
+                        type="text"
+                        id="searchInput"
+                        placeholder="Cari nama, email atau posisi..."
+                    >
+
+                </div>
+
+
+                <select id="positionFilter">
+
+                    <option value="">
+                        Semua Posisi
+                    </option>
+
+                    <option value="Quality Control">
+                        Quality Control
+                    </option>
+
+                    <option value="Operator Produksi">
+                        Operator Produksi
+                    </option>
+
+                </select>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 TABLE
+            ================================================== -->
+
+            <div class="table-container">
+
+                <table class="applicants-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>No</th>
+
+                            <th>Pelamar</th>
+
+                            <th>Email</th>
+
+                            <th>Posisi</th>
+
+                            <th>Isi Email</th>
+
+                            <th>Waktu Dikirim</th>
+
+                            <th>Status</th>
+
+                            <th>CV</th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody id="applicantTable">
+
+
+                    {% for applicant in applicants %}
+
+                        <tr>
+
+
+                            <!-- NOMOR -->
+
+                            <td>
+                                {{ loop.index }}
+                            </td>
+
+
+
+                            <!-- PELAMAR -->
+
+                            <td>
+
+                                <div class="applicant-profile">
+
+
+                                    <div class="applicant-avatar">
+
+                                        {{ applicant.name[0]|upper
+                                           if applicant.name
+                                           else "?" }}
+
+                                    </div>
+
+
+                                    <div>
+
+                                        <div class="applicant-name">
+
+                                            {{ applicant.name
+                                               if applicant.name
+                                               else "Belum diketahui" }}
+
+                                        </div>
+
+
+                                        <div class="applicant-small">
+
+                                            Pelamar
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+
+
+                            <!-- EMAIL -->
+
+                            <td>
+
+                                <span class="email-text">
+
+                                    {{ applicant.sender }}
+
+                                </span>
+
+                            </td>
+
+
+
+                            <!-- POSISI -->
+
+                            <td>
+
+                                {% if applicant.position == "Quality Control" %}
+
+                                    <span class="position quality-position">
+                                        🛡️ Quality Control
+                                    </span>
+
+                                {% elif applicant.position == "Operator Produksi" %}
+
+                                    <span class="position production-position">
+                                        🏭 Operator Produksi
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="position">
+                                        {{ applicant.position
+                                           if applicant.position
+                                           else "Belum ditentukan" }}
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+
+                            <!-- ISI EMAIL -->
+
+                            <td>
+
+                                <button
+                                    class="email-button"
+                                    onclick="showEmail(
+                                        `{{ applicant.subject|e }}`,
+                                        `{{ applicant.body|e }}`
+                                    )">
+
+                                    👁 Lihat Email
+
+                                </button>
+
+                            </td>
+
+
+
+                            <!-- WAKTU DIKIRIM -->
+
+                            <td>
+
+                                {% if applicant.received_at %}
+
+                                    <div class="email-date">
+
+                                        <strong>
+
+                                            {{ applicant.received_at.strftime('%d-%m-%Y') }}
+
+                                        </strong>
+
+
+                                        <span>
+
+                                            {{ applicant.received_at.strftime('%H:%M:%S') }}
+
+                                        </span>
+
+                                    </div>
+
+                                {% else %}
+
+                                    <span>
+                                        -
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+
+                            <!-- STATUS -->
+
+                            <td>
+
+                                <span class="status new">
+
+                                    Baru
+
+                                </span>
+
+                            </td>
+
+
+
+                            <!-- CV -->
+
+                            <td>
+
+                                {% if applicant.cv_file %}
+
+                                    <a
+                                        href="{{ url_for(
+                                            'uploaded_file',
+                                            filename=applicant.cv_file
+                                        ) }}"
+                                        target="_blank"
+                                        class="cv-button">
+
+                                        📄 Lihat CV
+
+                                    </a>
+
+                                {% else %}
+
+                                    <span class="no-cv">
+
+                                        Tidak ada CV
+
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                        </tr>
+
+
+                    {% else %}
+
+
+                        <!-- TIDAK ADA DATA -->
+
+                        <tr>
+
+                            <td
+                                colspan="8"
+                                class="empty-data">
+
+                                <div class="empty-icon">
+                                    📭
+                                </div>
+
+                                <h3>
+                                    Belum ada pelamar
+                                </h3>
+
+                                <p>
+                                    Data pelamar dari email akan muncul di sini.
+                                </p>
+
+                            </td>
+
+                        </tr>
+
+
+                    {% endfor %}
+
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+
+            <!-- TABLE FOOTER -->
+
+            <div class="table-footer">
+
+                <span>
+
+                    Menampilkan
+
+                    <strong>
+                        {{ applicants|length }}
+                    </strong>
+
+                    pelamar
+
+                </span>
+
+            </div>
+
+
+        </section>
+
+
+    </main>
+
+</div>
+
+
+
+<!-- =====================================================
+     EMAIL MODAL
+====================================================== -->
+
+<div
+    id="emailModal"
+    class="email-modal"
+    onclick="closeEmail(event)"
+>
+
+
+    <div
+        class="email-modal-content"
+        onclick="event.stopPropagation()"
+    >
+
+
+        <div class="email-modal-header">
+
+            <div>
+
+                <span class="email-label">
+                    EMAIL PELAMAR
+                </span>
+
+                <h2 id="emailSubject">
+                    Subject Email
+                </h2>
+
+            </div>
+
+
+            <button
+                class="close-button"
+                onclick="closeEmail()">
+
+                ×
+
+            </button>
+
+        </div>
+
+
+        <div class="email-body">
+
+            <p id="emailBody">
+                Isi email...
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- =====================================================
+     EMAIL SCRIPT
+====================================================== -->
+
+<script>
+
+function showEmail(subject, body) {
+
+    document.getElementById(
+        "emailSubject"
+    ).textContent =
+        subject || "Tanpa Subject";
+
+
+    document.getElementById(
+        "emailBody"
+    ).textContent =
+        body || "Email tidak memiliki isi.";
+
+
+    document.getElementById(
+        "emailModal"
+    ).classList.add("show");
+
+}
+
+
+
+function closeEmail(event) {
+
+    if (
+        event &&
+        event.target !== event.currentTarget
+    ) {
+        return;
+    }
+
+
+    document.getElementById(
+        "emailModal"
+    ).classList.remove("show");
+
+}
+
+</script>
+
+
+
+<!-- =====================================================
+     SEARCH & FILTER SCRIPT
+====================================================== -->
+
+<script>
+
+const searchInput =
+    document.getElementById("searchInput");
+
+
+const positionFilter =
+    document.getElementById("positionFilter");
+
+
+const table =
+    document.getElementById("applicantTable");
+
+
+
+function filterApplicants() {
+
+    const search =
+        searchInput.value.toLowerCase().trim();
+
+
+    const position =
+        positionFilter.value.toLowerCase().trim();
+
+
+    const rows =
+        table.querySelectorAll("tr");
+
+
+    rows.forEach(row => {
+
+        const text =
+            row.innerText.toLowerCase();
+
+
+        const matchesSearch =
+            text.includes(search);
+
+
+        const matchesPosition =
+            position === "" ||
+            text.includes(position);
+
+
+        if (
+            matchesSearch &&
+            matchesPosition
+        ) {
+
+            row.style.display = "";
+
+        } else {
+
+            row.style.display = "none";
+
+        }
+
+    });
+
+}
+
+
+
+searchInput.addEventListener(
+    "input",
+    filterApplicants
+);
+
+
+positionFilter.addEventListener(
+    "change",
+    filterApplicants
+);
+
+</script>
+
+
+</body>
+
+</html>

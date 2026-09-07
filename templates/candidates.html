@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Daftar Pendaftar</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+    <div class="navbar">
+
+        <h2>CV Recruitment System</h2>
+
+        <div>
+
+            <a href="/dashboard">Dashboard</a>
+
+            <a href="/candidates">Pendaftar</a>
+
+            <a href="/logout">Logout</a>
+
+        </div>
+
+    </div>
+
+
+    <div class="container">
+
+        <h1>Tambah Pendaftar</h1>
+
+        <form action="/upload" method="POST" enctype="multipart/form-data" class="upload-form">
+
+            <input type="text" name="name" placeholder="Nama" required>
+
+            <input type="email" name="email" placeholder="Email" required>
+
+            <select name="position">
+
+            <option value="Programmer">
+                Programmer
+            </option>
+
+            <option value="Produksi">
+                Produksi
+            </option>
+
+            <option value="Staff">
+                Staff
+            </option>
+
+            <option value="Lainnya">
+                Lainnya
+            </option>
+
+        </select>
+
+            <input type="file" name="cv" accept=".pdf,.doc,.docx" required>
+
+            <button type="submit">
+            Simpan CV
+        </button>
+
+        </form>
+
+
+        <h1>Daftar Pendaftar</h1>
+
+        <table>
+
+            <tr>
+
+                <th>Nama</th>
+                <th>Email</th>
+                <th>Posisi</th>
+                <th>CV</th>
+                <th>Status</th>
+                <th>Tanggal</th>
+
+            </tr>
+
+
+            {% for candidate in candidates %}
+
+            <tr>
+
+                <td>
+                    {{ candidate.name }}
+                </td>
+
+                <td>
+                    {{ candidate.email }}
+                </td>
+
+                <td>
+                    {{ candidate.position }}
+                </td>
+
+                <td>
+                    {{ candidate.cv_file }}
+                </td>
+
+                <td>
+                    {{ candidate.status }}
+                </td>
+
+                <td>
+                    {{ candidate.created_at }}
+                </td>
+
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+</body>
+
+</html>
