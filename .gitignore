@@ -16,11 +16,6 @@ token.json
 # Environment variables
 .env
 
-# Database
-*.db
-*.sqlite
-*.sqlite3
-
 # Uploaded CV
 uploads/
 
